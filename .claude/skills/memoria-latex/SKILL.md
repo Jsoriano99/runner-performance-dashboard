@@ -27,7 +27,7 @@ acordarlo con el usuario.
 | `2_objetivos.tex` | 2 | Objetivo general y O1–O5 **literales de la propuesta** |
 | `3_antecedentes.tex` | 3 | Plataformas, métricas (TRIMP, ACWR, Riegel…), técnicas, herramientas |
 | `4_metodologia.tex` | 4 | Metodología incremental, cronograma (Gantt), recursos, uso de IA |
-| `5_analisis_datos.tex` | 5 (parte 1) | Fuentes, formatos FIT/GPX, exploración, métricas, requisitos |
+| `5_analisis_datos.tex` | 5 (parte 1) | Fuentes (Apple Health, ADR 0004), formato de la exportación, exploración, métricas, requisitos |
 | `6_diseno_modelo_datos.tex` | 6 (parte 2) | Arquitectura, modelo E-R, esquema relacional, ingesta (O5) |
 | `7_dashboard.tex` | 7 (parte 3) | Diseño de interfaz, implementación Dash, vistas (O1, O4) |
 | `8_modulo_predictivo.tex` | 8 (parte 4) | Patrones, modelos, evaluación, alertas (O2, O3) |
