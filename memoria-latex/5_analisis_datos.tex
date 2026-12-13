@@ -24,13 +24,48 @@ Como el autor suele registrar la misma salida con dos aplicaciones a la vez, la 
 
 \section{Formatos de las actividades}
 \label{sec:formatos}
-% TODO: \gls{fit}, \gls{gpx} (y TCX si aparece). Campos disponibles, frecuencia de muestreo,
-% unidades y conversiones (p. ej. cadencia por pierna, coordenadas en semicírculos).
+% TODO: estructura de la exportación de Apple Health: export.xml (Workout, WorkoutStatistics,
+% WorkoutEvent, MetadataEntry, Record) y ficheros que la acompañan (recuento por extensión, P0 del
+% notebook). Campos por carrera, unidades y zona horaria (P9). Sin FIT; rutas GPX fuera (D9).
 
 \section{Exploración de los datos}
 \label{sec:exploracion}
-% TODO: resultados del notebook de exploración: cobertura de cada campo, calidad de los datos
-% (pausas, saltos de \gls{gps}, valores fuera de rango).
+
+Antes de escribir el adaptador de importación se exploró la exportación de Apple Health en un
+\textit{notebook} (\texttt{notebooks/01\_exploracion\_apple-health.ipynb}). La exploración no fue
+abierta: se partió de las preguntas de la tabla~\ref{tab:preguntas_exploracion}, y cada una existe
+porque un requisito o una decisión de diseño depende de su respuesta. La tabla indica también de qué
+elemento de la exportación sale cada respuesta.
+
+% REVISAR: la ADR 0007 aún no está en docs/adr/; se redacta al cerrar el notebook.
+% REVISAR: las HU-xx se definen en la sección de requisitos (\ref{sec:requisitos}), aún sin redactar.
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Preguntas de la exploración, fuente en la exportación y requisito o decisión que aclaran}
+  \label{tab:preguntas_exploracion}
+  \begin{tabularx}{\textwidth}{@{}l X X X@{}}
+    \toprule
+    & Pregunta & Fuente en \texttt{export.xml} & Aclara \\
+    \midrule
+    P0 & ¿Qué ficheros trae la exportación? & Recuento por extensión & Dependencias de lectura (sin \gls{fit}); formato de la exportación \\
+    P1 & ¿Cuántas carreras hay y desde cuándo? & \texttt{Workout} (carrera): fecha de inicio & HU-05; suficiencia de datos para el módulo predictivo \\
+    P2 & ¿Qué aplicaciones y dispositivos las registraron? & \texttt{Workout}: \texttt{sourceName}, \texttt{device} & HU-05; ADR 0004 (solo Apple Watch, adidas descartada) \\
+    P3 & ¿Qué datos trae cada carrera y con qué calidad? ¿Es creíble la FC máxima más alta? & \texttt{WorkoutStatistics}: FC media y máxima, distancia & HU-01, HU-02, HU-07; definición de carrera comparable \\
+    P4 & ¿Cada cuánto hay una lectura de FC? & --- & Descartada: solo se usa la FC media de cada sesión (ADR 0004) \\
+    P5 & ¿Cuántas carreras tienen ruta GPS? & \texttt{WorkoutRoute} & Descartada: las rutas quedan fuera del alcance (ADR 0007) \\
+    P6 & ¿Cuántos días con carrera tienen FC en reposo? & \texttt{Record} \texttt{RestingHeartRate} & HU-02; cálculo de la carga (TRIMP o km); ADR 0007 \\
+    P7 & ¿La duración descuenta las pausas? & \texttt{Workout}: \texttt{duration}, inicio y fin; \texttt{WorkoutEvent} & HU-01, HU-07; definición de duración \\
+    P8 & ¿Hay carreras duplicadas? & \texttt{Workout}: fecha de inicio & HU-05; definición de carrera duplicada \\
+    P9 & ¿Las unidades y la zona horaria son siempre las mismas? & Atributos de unidad; desfase horario de las fechas & HU-07; definición de semana \\
+    P10 & ¿Qué carreras entran en cada métrica? & \texttt{device}; metadato \texttt{HKIndoorWorkout}; distancia & HU-01, HU-09, HU-10; filtro de entrada del 10 km previsto; ADR 0007 \\
+    P11 & En las salidas registradas a la vez por dos aplicaciones, ¿coinciden distancia, duración y FC? & \texttt{Workout} de distinto origen solapados en el tiempo & ADR 0004 (fuente única) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% TODO: resultados de cada pregunta (cifras agregadas del notebook, sin datos personales) y lo que
+% se decidió a partir de ellos.
 
 \section{Métricas de rendimiento seleccionadas}
 \label{sec:metricas_seleccionadas}
