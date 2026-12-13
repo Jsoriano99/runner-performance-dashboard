@@ -22,7 +22,21 @@ trabajo de fases futuras ni se añaden funcionalidades no pedidas. Ante la duda,
 | `notebooks/` | Exploración. Lo que funciona se pasa a `src/` con tests |
 | `data/` | Datos personales. **Nunca** se versionan |
 | `docs/adr/` | Decisiones de arquitectura (una por fichero, numeradas) |
+| `docs/glosario.md` | Definiciones de términos y métricas que usan las HU y el código |
+| `docs/decisiones.md` | Decisiones de alcance (Dn) y respuestas del tutor (Tn), con fecha |
 | `.claude/skills/` | Skills de agente |
+
+## Fuente de verdad
+
+El repositorio es la única fuente de verdad. Si dos fuentes se contradicen, manda la de más rango:
+
+1. ADR (`docs/adr/`).
+2. `docs/glosario.md` y `docs/decisiones.md`.
+3. Este fichero (`AGENTS.md`), y por debajo las skills.
+4. Miro y Obsidian: apoyo visual y notas. Si contradicen al repositorio, se corrigen ellos.
+
+Una ADR aceptada no se reescribe: se supera con otra nueva que lo diga. Una decisión sin dato, fuente
+o respuesta del tutor que la respalde va a «Pendientes de respaldo» en `docs/decisiones.md`.
 
 ## Stack (ver `docs/adr/0001-stack-tecnico.md`)
 
