@@ -11,7 +11,39 @@
 
 \section{Modelo conceptual}
 \label{sec:modelo_conceptual}
-% TODO: entidades (corredor, actividad, muestra, métricas...) y relaciones. Diagrama E-R.
+El modelo conceptual parte de lo que entrega la importación: un resumen por carrera y las mediciones diarias de \gls{fc} en reposo, ya que la exportación no contiene muestras segundo a segundo (sección~\ref{sec:fuentes}). Sobre esa base, las historias de usuario determinan cinco entidades, recogidas en la tabla~\ref{tab:entidades}. Los nombres están en inglés porque son los que se usan en el código.
+
+% TODO: figura con el diagrama E-R exportado como PDF vectorial desde Miro (frame «8 · Modelo de
+% datos (E-R)»); el código Mermaid está en la ADR 0008.
+\begin{table}[htbp]
+    \centering
+    \caption{Entidades del modelo de datos}
+    \label{tab:entidades}
+    \begin{tabularx}{\textwidth}{@{}lX@{}}
+        \toprule
+        \textbf{Entidad} & \textbf{Contenido y motivo} \\
+        \midrule
+        \texttt{RUNNER} & Corredor: nombre visible en el ranking, \gls{fc} máxima y sexo. Los dos últimos pueden faltar y son necesarios para el \gls{trimp} y la eficiencia aeróbica. \\
+        \texttt{DATA\_IMPORT} & Cada importación realizada: fecha, fichero y número de carreras añadidas. \\
+        \texttt{RUN} & Una carrera: inicio y fin en UTC, zona horaria, duración, distancia, \gls{fc} media y máxima, si fue en interior, desnivel positivo y origen. \\
+        \texttt{RESTING\_HR} & Una medición diaria de \gls{fc} en reposo, que necesita el \gls{trimp}. \\
+        \texttt{CONSENT} & Cada vez que el corredor acepta compartir su progreso: fecha, versión del texto aceptado y, en su caso, fecha de retirada. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Todas las relaciones son de uno a muchos. Un corredor tiene muchas carreras, mediciones, importaciones y consentimientos, y cada carrera y cada medición pertenecen a la importación que las añadió. Una carrera se identifica por su corredor y su instante de inicio, que es la definición de carrera duplicada del glosario. Un dato ausente se guarda vacío y nunca como cero.
+
+En el diseño se tomaron tres decisiones, documentadas en el ADR 0008 del repositorio:
+
+\begin{itemize}
+    \item Las métricas (ritmo, \gls{trimp}, \gls{acwr}, eficiencia aeróbica y 10~km previsto) no se almacenan, sino que se calculan al consultarlas. Al cambiar la \gls{fc} máxima hay que recalcular todo el histórico, y guardar valores derivados obligaría a invalidarlos y regenerarlos, con riesgo de mostrar datos desfasados. Con el volumen de datos de un corredor, el cálculo es inmediato.
+    \item El consentimiento se guarda como un historial y no como un simple indicador. De este modo se conserva cuándo y con qué texto se dio, porque el Reglamento General de Protección de Datos exige que el responsable pueda demostrar el consentimiento (art.~7.1).
+    % TODO: citar el RGPD (Reglamento (UE) 2016/679) en el .bib tras verificar la referencia oficial.
+    \item Cada importación queda registrada, lo que permite saber de qué exportación procede cada dato. Así se cubre la trazabilidad que pide el objetivo O5.
+\end{itemize}
+
+El visitante no aparece en el modelo, porque no inicia sesión ni aporta datos.
 
 \section{Esquema relacional}
 \label{sec:esquema_relacional}
