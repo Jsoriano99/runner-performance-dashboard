@@ -1,6 +1,6 @@
 ---
 name: datos-actividades
-description: Leer, limpiar, transformar o guardar datos de actividades de carrera (FIT, GPX, exportaciones de Strava/Garmin) en el TFG. Usar al tocar código de ingesta, el modelo de datos o cualquier fichero de data/.
+description: Leer, limpiar, transformar o guardar datos de carreras (exportación de Apple Health, esquema canónico, FC en reposo) en el TFG. Usar al tocar código de ingesta, el modelo de datos o cualquier fichero de data/.
 ---
 
 # Datos de actividades
@@ -22,11 +22,7 @@ lee ficheros de una fuente concreta.
 | --- | --- | --- |
 | **Exportación de Apple Health (fuente actual)** | `export.zip` → solo `export.xml` (~1 GB); las rutas `workout-routes/*.gpx` no se leen (ADR 0007) | Solo `<Workout>` de carrera con origen Apple Watch (ADR 0004). Leer con `iterparse`, nunca entero. FC por muestra agregada: usar la FC media de `<WorkoutStatistics>`. Contiene registros clínicos y ECG: nunca fuera de `data/raw/` |
 | Exportación de adidas Running | zip con `Sport-sessions/*.json` | Descartada como fuente (ADR 0004); API cerrada desde el 30/06/2025 |
-| Exportación masiva Strava | `activities.csv` + `activities/*.fit.gz`, `*.gpx.gz`, `*.tcx.gz` | Formato según cómo se subió la actividad |
-| Exportación Garmin Connect | `.fit` (dentro de zips) | Fuente más completa: FC, cadencia, potencia, dinámica de carrera |
-| Descarga suelta | `.fit` / `.gpx` | Para pruebas rápidas |
-
-Prioridad: FIT > TCX > GPX (FIT trae más campos y muestreo más regular).
+| Otras (Strava, Garmin, ficheros FIT o GPX sueltos) | — | Sin adaptador: el autor no tiene datos en esas fuentes (ADR 0004) y la exportación no trae ningún `.fit` (ADR 0007). Si se añade una, su adaptador trae su propia dependencia (ADR 0004, punto 5) |
 
 ## Esquema canónico (nivel de carrera)
 
@@ -66,10 +62,11 @@ Unidades SI en el código; ritmo (min/km) y hora local solo en la capa de presen
 
 Detectar y documentar, no ocultar:
 
-- Pausas (huecos de tiempo grandes) y auto-pausa.
-- Saltos de GPS (velocidades imposibles, p. ej. > 10 m/s corriendo).
-- FC a 0 o fuera de rango fisiológico (< 30 o > 230 ppm).
-- Actividades que no son carrera (filtrar por deporte).
+- Pausas: la duración de Apple ya las descuenta (D15); no se reconstruyen.
+- Velocidad media imposible para una carrera (p. ej. > 10 m/s).
+- FC a 0 o fuera de rango fisiológico (< 30 o > 230 lpm).
+- Actividades que no son carrera (filtrar por tipo de `Workout`) y sesiones de otros orígenes (D13).
+- Las sesiones cortas o de paseo no se descartan al importar: las quita el filtro de cada métrica (D14).
 
 Cada regla de limpieza: función con test y mención en la memoria (capítulo de análisis/requisitos).
 

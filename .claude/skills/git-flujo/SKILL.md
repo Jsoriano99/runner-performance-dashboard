@@ -9,7 +9,7 @@ description: Convenciones de ramas, commits y pull requests del repositorio del 
 
 - `main`: siempre estable; la memoria compila y los tests pasan.
 - Una rama por tarea, creada desde `main` actualizada:
-  `<tipo>/<descripcion-corta>` → `feat/lector-fit`, `docs/capitulo-antecedentes`, `chore/paso-0`.
+  `<tipo>/<descripcion-corta>` → `feat/lector-apple-health`, `docs/capitulo-antecedentes`, `chore/paso-0`.
 - Ramas cortas: se fusionan en el mismo día o en pocos días.
 
 ## Commits (Conventional Commits, en español)
@@ -32,7 +32,7 @@ description: Convenciones de ramas, commits y pull requests del repositorio del 
 
 Ámbitos habituales: `memoria`, `ingesta`, `modelo-datos`, `dashboard`, `analisis`, `agentes`.
 
-Ejemplos: `feat(ingesta): leer actividades FIT a DataFrame homogéneo`,
+Ejemplos: `feat(ingesta): leer las carreras de export.xml al esquema canónico`,
 `docs(memoria): redactar capítulo de objetivos`.
 
 Un commit = un cambio con sentido propio. Código y su parte de la memoria pueden ir juntos si
