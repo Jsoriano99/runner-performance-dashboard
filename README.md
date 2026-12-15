@@ -19,8 +19,14 @@ series temporales.
 
 Fase 0–1: definición cerrada (stack, convenciones, ADRs, plantilla de la memoria) y exploración
 inicial de la exportación de Apple Health en `notebooks/`. Aún no hay código de aplicación: `src/` y
-`tests/` están vacíos y no se reportan resultados. Decisiones en [docs/adr](docs/adr),
-[docs/decisiones.md](docs/decisiones.md) y [docs/glosario.md](docs/glosario.md).
+`tests/` están vacíos y no se reportan resultados.
+
+Documentación del análisis:
+
+- [Requisitos](docs/requisitos.md): historias de usuario con sus criterios de aceptación, RF y RNF.
+- [Modelo de datos (E-R)](docs/adr/0008-modelo-de-datos.md): diagrama de entidades y sus restricciones.
+- [Glosario](docs/glosario.md) y [decisiones](docs/decisiones.md); decisiones de arquitectura en
+  [docs/adr](docs/adr).
 
 <!-- TODO(metric): preguntar a Jorge el tamaño real del dataset (nº de actividades, rango de fechas y fuentes) cuando exista la ingesta -->
 
@@ -60,9 +66,10 @@ anclarán exactas (`==`) al cerrar cada fase, para que los resultados sean repro
 memoria-latex/    Memoria del TFG en LaTeX (plantilla EPSC)
 src/              Código de la aplicación (paquete Python) — aún vacío
 tests/            Pruebas automáticas (pytest) — aún vacío
-notebooks/        Exploración y prototipos (Jupyter); Apple Health y Adidas por ahora
+notebooks/        Exploración y prototipos (Jupyter): exploración de Apple Health
 data/             Datos personales locales — NO se versionan
 docs/adr/         Registro de decisiones de arquitectura
+docs/             Requisitos (HU, RF, RNF), glosario y decisiones de alcance
 .claude/skills/   Skills de agente (Claude Code y opencode)
 AGENTS.md         Convenciones del proyecto para agentes y personas
 ```
