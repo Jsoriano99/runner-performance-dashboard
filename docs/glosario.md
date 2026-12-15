@@ -1,6 +1,6 @@
 # Glosario
 
-Definiciones que usan las historias de usuario (HU), las métricas y el código. Si una definición
+Definiciones que usan las historias de usuario (HU, en `docs/requisitos.md`), las métricas y el código. Si una definición
 cambia, se cambia aquí, en el mismo commit que el código o la memoria que dependen de ella.
 Jerarquía de fuentes: ver `AGENTS.md` («Fuente de verdad»). Las decisiones citadas (Dn, Tn) están en
 `docs/decisiones.md`.

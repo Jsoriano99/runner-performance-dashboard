@@ -22,6 +22,7 @@ trabajo de fases futuras ni se añaden funcionalidades no pedidas. Ante la duda,
 | `notebooks/` | Exploración. Lo que funciona se pasa a `src/` con tests |
 | `data/` | Datos personales. **Nunca** se versionan |
 | `docs/adr/` | Decisiones de arquitectura (una por fichero, numeradas) |
+| `docs/requisitos.md` | Historias de usuario con sus criterios de aceptación, RF y RNF |
 | `docs/glosario.md` | Definiciones de términos y métricas que usan las HU y el código |
 | `docs/decisiones.md` | Decisiones de alcance (Dn) y respuestas del tutor (Tn), con fecha |
 | `.claude/skills/` | Skills de agente |
@@ -31,7 +32,7 @@ trabajo de fases futuras ni se añaden funcionalidades no pedidas. Ante la duda,
 El repositorio es la única fuente de verdad. Si dos fuentes se contradicen, manda la de más rango:
 
 1. ADR (`docs/adr/`).
-2. `docs/glosario.md` y `docs/decisiones.md`.
+2. `docs/requisitos.md`, `docs/glosario.md` y `docs/decisiones.md`.
 3. Este fichero (`AGENTS.md`), y por debajo las skills.
 4. Miro y Obsidian: apoyo visual y notas. Si contradicen al repositorio, se corrigen ellos.
 
