@@ -113,10 +113,10 @@ De la exploración salen las siguientes decisiones sobre los datos:
     \item La carga de entrenamiento se calcula con el \gls{trimp}, porque casi todas las carreras tienen una \gls{fc} en reposo reciente. Las carreras sin \gls{trimp} no suman carga, y el \textit{dashboard} indica cuántas son (D17).
 \end{itemize}
 
-Estas decisiones tienen limitaciones que se tendrán en cuenta en la evaluación. Con 42 carreras de exterior y 18 comparables, las ventanas de seis semanas tendrán a menudo pocos puntos, por lo que está por valorar si bastan para el módulo predictivo (T3). Predecir el 10~km a partir de una carrera de 2~km extrapola más lejos que hacerlo desde una de 8~km y es, previsiblemente, menos fiable. Por último, si el corredor no detiene el reloj durante una parada, esa parada cuenta en el ritmo de la sesión.
+Estas decisiones tienen limitaciones que se tendrán en cuenta en la evaluación. Con 42 carreras de exterior y 18 comparables, las ventanas de seis semanas tendrán a menudo pocos puntos. Aun así, se consideran suficientes para el módulo predictivo, junto con las carreras que se registren hasta el cierre del trabajo (T3). Predecir el 10~km a partir de una carrera de 2~km extrapola más lejos que hacerlo desde una de 8~km y es, previsiblemente, menos fiable. Por último, si el corredor no detiene el reloj durante una parada, esa parada cuenta en el ritmo de la sesión.
 
-% REVISAR: 38 de las 42 carreras de exterior traen el desnivel (HKElevationAscended) sin leer GPX.
-% Afecta a D9 (desnivel de HU-07 fuera): consultar con el tutor.
+% D18: el desnivel de HU-07 se recupera del metadato HKElevationAscended (38 de 42 carreras de
+% exterior), sin leer GPX. TODO: mencionarlo en la sección de formatos al redactar los requisitos.
 
 \section{Métricas de rendimiento seleccionadas}
 \label{sec:metricas_seleccionadas}
