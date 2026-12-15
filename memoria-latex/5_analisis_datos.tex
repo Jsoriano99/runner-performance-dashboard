@@ -8,17 +8,15 @@
 \section{Fuentes de datos}
 \label{sec:fuentes}
 
-Los datos de entrenamiento reales de este trabajo son los del propio autor. Sus carreras están registradas con varias aplicaciones (el reloj Apple Watch, adidas Running, Nike Run Club y Strava), y todas ellas vuelcan sus sesiones en la aplicación Salud de Apple. La exportación de Salud reúne así el historial completo en un único fichero comprimido, que contiene un documento \gls{xml} con los entrenamientos y las mediciones y una carpeta con las rutas en formato \gls{gpx}. Según un inventario preliminar, la exportación contiene 128 carreras entre marzo de 2023 y noviembre de 2026.
+Los datos de entrenamiento reales de este trabajo son los del propio autor. Sus carreras están registradas con varias aplicaciones (el reloj Apple Watch, adidas Running, Nike Run Club y Strava), y todas ellas vuelcan sus sesiones en la aplicación Salud de Apple. La exportación de Salud reúne así el historial completo en un único fichero comprimido, que contiene un documento \gls{xml} con los entrenamientos y las mediciones y una carpeta con las rutas en formato \gls{gpx}. La exportación utilizada en este trabajo se generó el 15 de diciembre de 2026 y contiene 133 carreras, entre marzo de 2023 y diciembre de 2026.
 
 Se descartó utilizar adidas Running como fuente directa. Su \gls{api} pública se retiró el 30 de junio de 2025 \cite{runalyze2025changelog}, y la exportación de la cuenta solo cubre las sesiones registradas con esa aplicación.
 
-Como el autor suele registrar la misma salida con dos aplicaciones a la vez, la exportación contiene sesiones duplicadas (17 solapes temporales). Para no mezclar datos medidos con sensores y algoritmos distintos, se utiliza una única fuente: los entrenamientos registrados por el Apple Watch, que son 71 carreras, 70 de ellas con \gls{fc} media de la sesión. La justificación de esta decisión y su efecto en la arquitectura se describen en la sección~\ref{sec:ingesta}.
+Como el autor suele registrar la misma salida con dos aplicaciones a la vez, la exportación contiene sesiones duplicadas (19 solapes temporales). Para no mezclar datos medidos con sensores y algoritmos distintos, se utiliza una única fuente: los entrenamientos registrados por el Apple Watch. Son 73 carreras, de las que 4 se registraron desde una cinta de gimnasio conectada al reloj y se excluyen. De las 69 restantes, 68 incluyen la \gls{fc} media de la sesión. La justificación de esta decisión y su efecto en la arquitectura se describen en la sección~\ref{sec:ingesta}.
 
-% REVISAR: las cifras de este párrafo son de la exportación de 11/2026. La oficial del TFG pasa a
-% ser la de 15/12/2026 (notebook §9): 133 carreras, 03/2023-12/2026; 73 del reloj (4 de cinta
-% Technogym); 19 solapes (P11); 68 de las 69 carreras válidas con FC media (P3).
-% TODO: limitación de la fuente: el sourceName del reloj contiene un espacio de no separación
-% (U+00A0); el adaptador identifica el reloj por el atributo device.
+La fuente única tiene un coste: 42 carreras de la exportación se registraron solo con otras aplicaciones, sin el reloj, y quedan fuera del análisis. Ninguna de ellas incluye \gls{fc}, y en las salidas registradas a la vez con el reloj la distancia de adidas Running difiere un 2,3\,\% de mediana, con casos de hasta un 508\,\%. Se ha preferido un conjunto de datos menor pero homogéneo.
+
+% Cifras: notebook §9, exportación de 15/12/2026. Decisión de la fuente única: D13.
 % TODO: detallar los campos disponibles por sesión y sus limitaciones (FC agregada en los
 % entrenos del reloj, dinámica de carrera solo en parte de las sesiones).
 % TODO: fuente de los datos de otros corredores para las vistas del visitante (datos simulados,
@@ -26,9 +24,23 @@ Como el autor suele registrar la misma salida con dos aplicaciones a la vez, la 
 
 \section{Formatos de las actividades}
 \label{sec:formatos}
-% TODO: estructura de la exportación de Apple Health: export.xml (Workout, WorkoutStatistics,
-% WorkoutEvent, MetadataEntry, Record) y ficheros que la acompañan (recuento por extensión, P0 del
-% notebook). Campos por carrera, unidades y zona horaria (P9). Sin FIT; rutas GPX fuera (D9).
+
+\begin{sloppypar}
+La exportación de Salud es un fichero comprimido con tres carpetas. En la raíz están \texttt{export.xml}, con los entrenamientos y las mediciones de salud, y \texttt{export\_cda.xml}, un resumen de las mediciones en formato clínico que no se utiliza. La carpeta \texttt{workout-routes} contiene las rutas \gls{gpx} de todos los entrenamientos con \gls{gps}, no solo de las carreras (151 rutas, 47 de ellas de carrera), y la carpeta \texttt{electrocardiograms}, los electrocardiogramas del reloj. La exportación no contiene ningún fichero \gls{fit}.
+\end{sloppypar}
+
+\begin{sloppypar}
+Dentro de \texttt{export.xml}, cada entrenamiento es un elemento \texttt{Workout} con su tipo de actividad, su inicio, su fin, su duración y la aplicación y el dispositivo que lo registraron. Sus elementos hijos aportan el resto de datos de la sesión: \texttt{WorkoutStatistics} contiene la distancia y la \gls{fc} media y máxima, y \texttt{MetadataEntry} contiene metadatos como si la sesión fue en interior (\texttt{HKIndoorWorkout}) o la zona horaria en que se realizó (\texttt{HKTimeZone}). Las mediciones diarias, como la \gls{fc} en reposo, son elementos \texttt{Record} independientes. Todas las carreras usan las mismas unidades: minutos, kilómetros y latidos por minuto.
+\end{sloppypar}
+
+La exploración reveló tres particularidades del formato que condicionan el adaptador:
+
+\begin{itemize}
+    \item El nombre con que el reloj firma sus sesiones (\texttt{sourceName}) contiene un espacio de no separación (U+00A0), de modo que compararlo con el nombre escrito a mano falla. El reloj se identifica por el atributo \texttt{device}, que solo traen las sesiones del propio reloj y distingue además las máquinas conectadas.
+    \item El desfase horario de todas las fechas es el del teléfono en el momento de exportar, no el de la sesión: todas las carreras aparecen con \texttt{+0100}, también las de verano. El instante es correcto, pero la hora local se obtiene a partir del metadato \texttt{HKTimeZone}.
+    \item El atributo \texttt{duration} ya descuenta las pausas registradas por el reloj, por lo que no es necesario reconstruirlas a partir de los eventos del entrenamiento (\texttt{WorkoutEvent}).
+\end{itemize}
+
 
 \section{Exploración de los datos}
 \label{sec:exploracion}
@@ -39,7 +51,7 @@ abierta: se partió de las preguntas de la tabla~\ref{tab:preguntas_exploracion}
 porque un requisito o una decisión de diseño depende de su respuesta. La tabla indica también de qué
 elemento de la exportación sale cada respuesta.
 
-% REVISAR: la ADR 0007 aún no está en docs/adr/; se redacta al cerrar el notebook.
+% REVISAR: la ADR 0007 (D10, D12) aún no está en docs/adr/.
 % REVISAR: las HU-xx se definen en la sección de requisitos (\ref{sec:requisitos}), aún sin redactar.
 \begin{table}[htbp]
   \centering
@@ -55,7 +67,7 @@ elemento de la exportación sale cada respuesta.
     P2 & ¿Qué aplicaciones y dispositivos las registraron? & \texttt{Workout}: \texttt{sourceName}, \texttt{device} & HU-05; ADR 0004 (solo Apple Watch, adidas descartada) \\
     P3 & ¿Qué datos trae cada carrera y con qué calidad? ¿Es creíble la FC máxima más alta? & \texttt{WorkoutStatistics}: FC media y máxima, distancia & HU-01, HU-02, HU-07; definición de carrera comparable \\
     P4 & ¿Cada cuánto hay una lectura de FC? & --- & Descartada: solo se usa la FC media de cada sesión (ADR 0004) \\
-    P5 & ¿Cuántas carreras tienen ruta GPS? & \texttt{WorkoutRoute} & Descartada: las rutas quedan fuera del alcance (ADR 0007) \\
+    P5 & ¿Cuántas carreras tienen ruta GPS? & \texttt{WorkoutRoute} & Descartada: las rutas quedan fuera del alcance (D9) \\
     P6 & ¿Cuántos días con carrera tienen FC en reposo? & \texttt{Record} \texttt{RestingHeartRate} & HU-02; cálculo de la carga (TRIMP o km); ADR 0007 \\
     P7 & ¿La duración descuenta las pausas? & \texttt{Workout}: \texttt{duration}, inicio y fin; \texttt{WorkoutEvent} & HU-01, HU-07; definición de duración \\
     P8 & ¿Hay carreras duplicadas? & \texttt{Workout}: fecha de inicio & HU-05; definición de carrera duplicada \\
@@ -66,8 +78,45 @@ elemento de la exportación sale cada respuesta.
   \end{tabularx}
 \end{table}
 
-% TODO: resultados de cada pregunta (cifras agregadas del notebook, sin datos personales) y lo que
-% se decidió a partir de ellos.
+Las respuestas se calculan en el \textit{notebook} directamente a partir de \texttt{export.xml}, de modo que con otra exportación basta volver a ejecutarlo. La tabla~\ref{tab:resultados_exploracion} resume las respuestas con la exportación utilizada y la decisión que respalda cada una. Solo se muestran cifras agregadas: ninguna salida contiene fechas exactas ni coordenadas.
+
+% Cifras: notebook §9 (exportación de 15/12/2026). Decisiones: docs/decisiones.md.
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Resultados de la exploración y decisión que respalda cada uno}
+  \label{tab:resultados_exploracion}
+  \begin{tabularx}{\textwidth}{@{}l X l@{}}
+    \toprule
+    & Resultado & Decisión \\
+    \midrule
+    P0 & Solo ficheros \gls{xml}, \gls{gpx} y \gls{csv}; ningún \gls{fit}. La lectura solo necesita \texttt{export.xml} & D12 \\
+    P1 & 133 carreras (03/2023--12/2026); del reloj, 12, 34, 16 y 11 por año & T3 \\
+    P2 & 73 del reloj (4 de cinta conectada), 45 de adidas Running, 10 de Nike Run Club y 5 de Strava & D13 \\
+    P3 & Unidades únicas; 68 de 69 carreras válidas con \gls{fc} media; sin incoherencias; la \gls{fc} máxima más alta no es un pico aislado; 18 de 42 carreras de exterior son comparables & D4 \\
+    P6 & 62 de 69 carreras tienen \gls{fc} en reposo del mismo día y 68 de los 7 días anteriores & D17 \\
+    P7 & La duración coincide con el tiempo transcurrido en 61 carreras y es menor en 8 (pausas) & D15 \\
+    P8 & Ninguna carrera válida comparte hora de inicio con otra & --- \\
+    P9 & Desfase horario de la exportación; las 69 carreras válidas traen su zona horaria & D16 \\
+    P10 & 42 de exterior y 27 de interior, estas en 14 de 29 meses. Con un mínimo de 2~km quedan sin 10~km previsto 6 de 38 fechas; con 5~km, 17 & D10, D11 \\
+    P11 & 19 solapes; ninguna otra aplicación aporta \gls{fc}; 42 carreras solo existen en otras aplicaciones & D13 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+De la exploración salen las siguientes decisiones sobre los datos:
+
+\begin{itemize}
+    \item Solo las carreras de exterior entran en las métricas de rendimiento (eficiencia aeróbica, 10~km previsto y modelo predictivo), y las de interior cuentan además en el volumen y la carga. Quitarlas del volumen dejaría semanas vacías, porque hay 5 meses con carreras solo en interior (D10).
+    \item El 10~km previsto solo usa carreras de al menos 2~km. La propuesta inicial de 5~km dejaba sin predicción el 45\,\% de las fechas (D11).
+    \item No se excluye ninguna sesión al importar. El ritmo de las sesiones más lentas desciende de forma gradual, sin un corte entre correr y andar, y los filtros de cada métrica ya dejan fuera las sesiones muy cortas (D14).
+    \item La carga de entrenamiento se calcula con el \gls{trimp}, porque casi todas las carreras tienen una \gls{fc} en reposo reciente. Las carreras sin \gls{trimp} no suman carga, y el \textit{dashboard} indica cuántas son (D17).
+\end{itemize}
+
+Estas decisiones tienen limitaciones que se tendrán en cuenta en la evaluación. Con 42 carreras de exterior y 18 comparables, las ventanas de seis semanas tendrán a menudo pocos puntos, por lo que está por valorar si bastan para el módulo predictivo (T3). Predecir el 10~km a partir de una carrera de 2~km extrapola más lejos que hacerlo desde una de 8~km y es, previsiblemente, menos fiable. Por último, si el corredor no detiene el reloj durante una parada, esa parada cuenta en el ritmo de la sesión.
+
+% REVISAR: 38 de las 42 carreras de exterior traen el desnivel (HKElevationAscended) sin leer GPX.
+% Afecta a D9 (desnivel de HU-07 fuera): consultar con el tutor.
 
 \section{Métricas de rendimiento seleccionadas}
 \label{sec:metricas_seleccionadas}

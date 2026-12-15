@@ -37,5 +37,8 @@ Esta elección tiene un coste conocido: se descartan las sesiones registradas so
 
 La principal consecuencia de esta decisión es la extensibilidad: incorporar otra fuente de datos, como un reloj que exporte ficheros \gls{fit}, solo requiere escribir un nuevo adaptador con sus pruebas, sin modificar el modelo de datos ni el resto del flujo. La decisión se documenta en el ADR 0004 del repositorio.
 
+% REVISAR: D9 y D12 dejan fuera las rutas GPX y gpxpy, y el desfase de las fechas del XML es el de la
+% exportación (D16). Actualizar este apartado cuando la ADR 0007 supere en parte a la ADR 0004.
+
 % TODO: diagrama del flujo (exportación, adaptador, esquema canónico, SQLite) y reglas de limpieza
 % aplicadas (pausas, saltos de GPS, FC fuera de rango) cuando estén implementadas.
