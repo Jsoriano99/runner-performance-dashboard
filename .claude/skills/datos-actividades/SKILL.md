@@ -28,23 +28,39 @@ lee ficheros de una fuente concreta.
 
 Prioridad: FIT > TCX > GPX (FIT trae más campos y muestreo más regular).
 
-## Esquema canónico de una muestra
+## Esquema canónico (nivel de carrera)
 
-Toda función de ingesta devuelve un DataFrame con estas columnas (las ausentes se omiten, no se
-rellenan con ceros):
+La exportación de Apple Health solo trae un resumen por sesión, no muestras segundo a segundo
+(notebook §6–§7; ADR 0007). Por eso el adaptador devuelve dos DataFrames con estas columnas. Un valor
+que falta queda vacío (`NaN`/`NaT`), nunca a cero, y la fila no se descarta (D14).
 
-| Columna | Unidad | Origen / conversión |
-| --- | --- | --- |
-| `timestamp` | datetime UTC | — |
-| `lat`, `lon` | grados | FIT: semicírculos × 180 / 2³¹ |
-| `altitude_m` | m | FIT: `enhanced_altitude` si existe |
-| `distance_m` | m acumulados | GPX: calcular con haversine |
-| `speed_mps` | m/s | FIT: `enhanced_speed` si existe |
-| `heart_rate_bpm` | ppm | GPX: extensión `TrackPointExtension/hr` |
-| `cadence_spm` | pasos/min | FIT y GPX guardan **por pierna**: × 2 (+ `fractional_cadence` en FIT) |
-| `power_w` | W | Solo con potenciómetro o reloj compatible |
+**`runs`**: una fila por carrera válida (glosario, «Carrera válida»).
 
-Unidades SI en el código; ritmo (min/km) solo en la capa de presentación.
+| Columna | Tipo / unidad | Origen en `export.xml` | Decisión |
+| --- | --- | --- | --- |
+| `start_utc`, `end_utc` | datetime UTC | `startDate`, `endDate`; el desfase del texto es el de la exportación, no el de la carrera | D16 |
+| `timezone` | texto IANA | metadato `HKTimeZone` | D16 |
+| `duration_s` | s | `duration` (min) × 60 | D15 |
+| `distance_m` | m | `WorkoutStatistics` de distancia (km) × 1000 | — |
+| `hr_avg_bpm`, `hr_max_bpm` | lpm, admite vacío | `WorkoutStatistics` de FC | D4, D17 |
+| `indoor` | bool | metadato `HKIndoorWorkout` | D10 |
+| `elevation_gain_m` | m, admite vacío | metadato `HKElevationAscended` («N cm») ÷ 100 | D18 |
+| `source` | texto (`apple_watch`) | fijo en cada adaptador; trazabilidad (O5) | ADR 0004 |
+
+**`resting_hr`**: una fila por medición de FC en reposo.
+
+| Columna | Tipo / unidad | Origen en `export.xml` | Decisión |
+| --- | --- | --- | --- |
+| `measured_utc` | datetime UTC | `startDate` del `Record` `HKQuantityTypeIdentifierRestingHeartRate` | D17 |
+| `resting_hr_bpm` | lpm | `value` | D17 |
+
+Fuera del esquema, a propósito:
+
+- El corredor: el adaptador no sabe de quién es el fichero; se asigna al guardar en la base de datos.
+- Lo derivado (ritmo, semana natural, TRIMP, eficiencia, 10 km previsto): se calcula a partir de estas
+  columnas, nunca en el adaptador.
+
+Unidades SI en el código; ritmo (min/km) y hora local solo en la capa de presentación.
 
 ## Calidad de datos
 
