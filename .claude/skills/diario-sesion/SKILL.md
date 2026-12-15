@@ -1,6 +1,6 @@
 ---
 name: diario-sesion
-description: Cerrar una sesión de trabajo del TFG dejando constancia de lo hecho en el diario de desarrollo de la memoria, en la tarea de Notion y en git. Usar al terminar cada sesión o cuando el usuario diga "cerramos", "fin de sesión" o similar.
+description: Cerrar una sesión de trabajo del TFG dejando constancia de lo hecho en el diario de desarrollo de la memoria, en la nota del proyecto en Obsidian y en git. Usar al terminar cada sesión o cuando el usuario diga "cerramos", "fin de sesión" o similar.
 ---
 
 # Cierre de sesión
@@ -22,8 +22,9 @@ qué se hizo, qué se decidió y qué queda, sin leer el historial de chat.
    Fecha `dd/mm/aaaa` · tarea · resultado y decisiones (con referencia a ADR o commit si aplica).
 3. **Memoria**: si lo hecho cambia algún capítulo, actualizarlo ahora (skill `memoria-latex`). Lo que
    no dé tiempo, marcarlo con `% TODO:` en su sitio.
-4. **Notion**: en la base de datos «Tareas TFG» (página del TFG), actualizar la tarea de la sesión:
-   `Estado` (En curso / Hecha) y `Notas` con el resumen corto y los siguientes pasos.
+4. **Obsidian** (Notion ya no se usa): `git pull` en el vault (`/mnt/c/Users/Coke/notas`), actualizar
+   `proyectos/tfg/tfg.md` (estado, siguiente paso, decisiones) y `diario/AAAA-MM-DD.md`, siguiendo el
+   `CLAUDE.md` del vault.
 5. **Git**: commit de lo pendiente siguiendo `git-flujo` y push de la rama.
 6. **Siguiente paso**: proponer al usuario la siguiente tarea concreta, sin empezarla.
 
