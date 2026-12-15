@@ -44,7 +44,7 @@ Derivado de `requirements.txt` y `requirements-dev.txt`; decisiones en
 | --- | --- |
 | Análisis y predicción | pandas, numpy, scikit-learn, statsmodels (regresión y series temporales) |
 | Persistencia | SQLAlchemy (SQLite, migrable a PostgreSQL) |
-| Ingesta | fitparse, gpxpy (FIT/GPX de Strava/Garmin) |
+| Ingesta | Biblioteca estándar (`xml.etree.ElementTree.iterparse`) sobre la exportación de Apple Health (ADR 0007) |
 | Dashboard | Dash + Plotly |
 | Pruebas y calidad | pytest, ruff |
 | Exploración | Jupyter |

@@ -1,6 +1,6 @@
 # ADR 0001 — Stack técnico
 
-- Estado: aceptada
+- Estado: aceptada; la fila «Ingesta» la supera la ADR 0007 (sin `fitparse` ni `gpxpy`)
 - Fecha: 10/11/2026
 
 ## Contexto

@@ -1,6 +1,7 @@
 # ADR 0004 — Ingesta desacoplada mediante adaptadores; fuente única: entrenos del Apple Watch (exportación de Apple Health)
 
-- Estado: aceptada
+- Estado: aceptada; superada en parte por la ADR 0007 (punto 3 y la consecuencia sobre `gpxpy` y
+  `fitparse`: la ingesta ya no lee las rutas GPX)
 - Fecha: 12/11/2026 (revisada el mismo día, antes de fusionar, al disponer de la exportación de Apple Health)
 
 ## Contexto
