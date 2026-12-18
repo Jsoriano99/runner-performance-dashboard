@@ -30,7 +30,7 @@ La exportación de Salud es un fichero comprimido con tres carpetas. En la raíz
 \end{sloppypar}
 
 \begin{sloppypar}
-Dentro de \texttt{export.xml}, cada entrenamiento es un elemento \texttt{Workout} con su tipo de actividad, su inicio, su fin, su duración y la aplicación y el dispositivo que lo registraron. Sus elementos hijos aportan el resto de datos de la sesión: \texttt{WorkoutStatistics} contiene la distancia y la \gls{fc} media y máxima, y \texttt{MetadataEntry} contiene metadatos como si la sesión fue en interior (\texttt{HKIndoorWorkout}) o la zona horaria en que se realizó (\texttt{HKTimeZone}). Las mediciones diarias, como la \gls{fc} en reposo, son elementos \texttt{Record} independientes. Todas las carreras usan las mismas unidades: minutos, kilómetros y latidos por minuto.
+Dentro de \texttt{export.xml}, cada entrenamiento es un elemento \texttt{Workout} con su tipo de actividad, su inicio, su fin, su duración y la aplicación y el dispositivo que lo registraron. Sus elementos hijos aportan el resto de datos de la sesión: \texttt{WorkoutStatistics} contiene la distancia y la \gls{fc} media y máxima, y \texttt{MetadataEntry} contiene metadatos como si la sesión fue en interior (\texttt{HKIndoorWorkout}) la zona horaria en que se realizó (\texttt{HKTimeZone}) o el desnivel positivo acumulado (\texttt{HKElevationAscended}, en centímetros). Este último lo traen 38 de las 42 carreras de exterior y permite mostrar el desnivel de cada carrera sin leer las rutas \gls{gpx} (D18). Las mediciones diarias, como la \gls{fc} en reposo, son elementos \texttt{Record} independientes. Todas las carreras usan las mismas unidades: minutos, kilómetros y latidos por minuto.
 \end{sloppypar}
 
 La exploración reveló tres particularidades del formato que condicionan el adaptador:
@@ -49,9 +49,9 @@ Antes de escribir el adaptador de importación se exploró la exportación de Ap
 \textit{notebook} (\texttt{notebooks/01\_exploracion\_apple-health.ipynb}). La exploración no fue
 abierta: se partió de las preguntas de la tabla~\ref{tab:preguntas_exploracion}, y cada una existe
 porque un requisito o una decisión de diseño depende de su respuesta. La tabla indica también de qué
-elemento de la exportación sale cada respuesta.
+elemento de la exportación sale cada respuesta. Las historias de usuario (HU) que cita se describen
+en la sección~\ref{sec:requisitos}.
 
-% REVISAR: las HU-xx se definen en la sección de requisitos (\ref{sec:requisitos}), aún sin redactar.
 \begin{table}[htbp]
   \centering
   \small
@@ -114,14 +114,175 @@ De la exploración salen las siguientes decisiones sobre los datos:
 
 Estas decisiones tienen limitaciones que se tendrán en cuenta en la evaluación. Con 42 carreras de exterior y 18 comparables, las ventanas de seis semanas tendrán a menudo pocos puntos. Aun así, se consideran suficientes para el módulo predictivo, junto con las carreras que se registren hasta el cierre del trabajo (T3). Predecir el 10~km a partir de una carrera de 2~km extrapola más lejos que hacerlo desde una de 8~km y es, previsiblemente, menos fiable. Por último, si el corredor no detiene el reloj durante una parada, esa parada cuenta en el ritmo de la sesión.
 
-% D18: el desnivel de HU-07 se recupera del metadato HKElevationAscended (38 de 42 carreras de
-% exterior), sin leer GPX. TODO: mencionarlo en la sección de formatos al redactar los requisitos.
-
 \section{Métricas de rendimiento seleccionadas}
 \label{sec:metricas_seleccionadas}
 % TODO: métricas que se calcularán y por qué (enlaza con la sección \ref{sec:metricas}).
 
 \section{Requisitos del sistema}
 \label{sec:requisitos}
-% TODO: redactar desde docs/requisitos.md (fuente de verdad): historias de usuario con sus
-% criterios, RF-01--RF-08 y RNF-01--RNF-06, con trazabilidad con los objetivos O1--O5.
+
+% Fuente de verdad: docs/requisitos.md (historias, criterios, RF y RNF) y docs/decisiones.md (Dn, Tn).
+Los requisitos se han obtenido en dos pasos. Primero se escribieron historias de usuario que expresan qué necesita cada actor y para qué. Después se derivaron de ellas los requisitos funcionales (RF), que describen qué hace el sistema, y los no funcionales (RNF), que describen cómo debe hacerlo. Cada requisito cita la historia de la que nace, el objetivo de la sección~\ref{sec:objetivos_especificos} al que contribuye y la decisión que lo respalda. Las decisiones (D$n$) y las respuestas del tutor (T$n$) están registradas en el repositorio, en \texttt{docs/decisiones.md}, y las definiciones de las métricas, en \texttt{docs/glosario.md}.
+
+\subsection{Actores}
+\label{sec:actores}
+
+El sistema tiene dos actores:
+
+\begin{itemize}
+    \item \textbf{Corredor}: importa sus carreras, consulta sus métricas y decide si comparte su progreso.
+    \item \textbf{Visitante}: entra sin cuenta, consulta el ranking y la ficha de los corredores que comparten, y no aporta datos.
+\end{itemize}
+
+La propuesta contemplaba también un perfil de entrenador, con vistas por grupos. El tutor lo descartó en la revisión del 19/11/2026 (T1), y con él las historias del entrenador.
+
+\subsection{Historias de usuario}
+\label{sec:historias}
+
+Cada historia sigue el formato «Como [actor] quiero [qué] para [para qué]» y lleva criterios de aceptación con la forma «Dado\ldots, cuando\ldots, entonces\ldots». Esta forma tiene una ventaja práctica: cada criterio fija un estado de partida, una acción y un resultado comprobable, de modo que se puede convertir en una prueba automática. La prioridad se ha fijado con el método MoSCoW, y todas las historias vigentes son imprescindibles (\textit{Must}). La tabla~\ref{tab:historias} las resume.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Historias de usuario vigentes}
+  \label{tab:historias}
+  \begin{tabularx}{\textwidth}{@{}l X l@{}}
+    \toprule
+    ID & Historia & Objetivos \\
+    \midrule
+    HU-01 & Como corredor quiero ver la evolución de mi eficiencia aeróbica, mis km por semana, mi ritmo medio semanal y mi 10~km previsto para saber si estoy mejorando & O2, O3 \\
+    HU-02 & Como corredor quiero tener registrados mi \gls{fc} máxima y mi sexo, y que mi \gls{fc} en reposo se tome de mis datos, para que mi carga (\gls{trimp}) y mi eficiencia se calculen con mis valores reales & O2 \\
+    HU-05 & Como corredor quiero importar la exportación de Apple Health para tener mis carreras en el \textit{dashboard} sin introducirlas a mano & O1 \\
+    HU-07 & Como corredor quiero ver mis carreras y el resumen de cada una (distancia, duración, ritmo medio, \gls{fc} media y desnivel positivo) para saber cómo fue de un vistazo & O1 \\
+    HU-09 & Como visitante quiero ver un ranking de los corredores que comparten sus datos, por nivel actual y por mejora reciente, para comparar quién rinde más y quién está progresando más & O2, O5 \\
+    HU-10 & Como visitante quiero entrar en un corredor del ranking y ver su progreso para entender cómo ha evolucionado & O1, O5 \\
+    HU-11 & Como corredor quiero decidir si comparto públicamente mi progreso para aparecer en el ranking solo si quiero & O5 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Los criterios de aceptación recogen las decisiones tomadas en la exploración (sección~\ref{sec:exploracion}). Como ejemplo, la importación (HU-05) se acepta si se cumplen sus cinco criterios:
+
+\begin{enumerate}
+    \item Dada la exportación en la carpeta de entrada, al pulsar «Importar» se añaden las carreras válidas y las mediciones de \gls{fc} en reposo, y se indica cuántas carreras se han añadido.
+    \item Solo son válidas las carreras del Apple Watch; las de otras aplicaciones y las de cinta conectada se ignoran (D13, D10). Las válidas entran todas, también las cortas, porque cada métrica aplica su propio filtro (D14).
+    \item Al importar una exportación posterior, solo se añaden las carreras y las mediciones nuevas.
+    \item Si el fichero no es una exportación válida o la carpeta está vacía, se muestra un error y no se modifica ningún dato.
+    \item Si la importación falla a mitad, no se guarda nada.
+\end{enumerate}
+
+Hay además criterios que se repiten en varias historias y que condicionan todo el diseño:
+
+\begin{itemize}
+    \item \textbf{Cada métrica usa sus carreras.} La eficiencia aeróbica, el ritmo medio semanal y el 10~km previsto solo usan carreras de exterior; los km por semana y la carga cuentan también las de interior (D10). La eficiencia solo usa carreras comparables (D4).
+    \item \textbf{Un dato que falta se indica.} Si una carrera no trae la \gls{fc} media o el desnivel, se muestra «sin dato» y el resto de la carrera se muestra igual. Si falta la \gls{fc} máxima o el sexo del corredor, las métricas que dependen de ellos no se calculan y se avisa con acceso a completar el dato.
+    \item \textbf{Las métricas se recalculan al consultar.} Al cambiar la \gls{fc} máxima o el sexo cambian el \gls{trimp}, el \gls{acwr} y las carreras comparables de todo el histórico, porque las métricas no se almacenan (sección~\ref{sec:modelo_conceptual}).
+    \item \textbf{El visitante solo ve rendimiento.} La ficha pública no muestra \gls{fc}, \gls{trimp}, \gls{acwr} ni datos del perfil (D1). La eficiencia aeróbica sí se muestra, y el texto del consentimiento lo advierte expresamente porque se deriva de la \gls{fc} (D8).
+\end{itemize}
+
+Los criterios completos de todas las historias están en \texttt{docs/requisitos.md}. Su verificación se describe en el capítulo~\ref{ch:evaluacion}.
+
+Dos historias están pendientes de la respuesta del tutor. La de avisos de carga (O2) necesita fijar el umbral del \gls{acwr}, que solo se usará como indicador descriptivo de picos de carga y no como predictor de lesiones (D5, T4). La de predicción (O3) depende del enfoque del módulo predictivo, que aún no está cerrado (T5). La tabla~\ref{tab:historias_fuera} recoge las historias que quedan fuera del alcance.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Historias fuera del alcance}
+  \label{tab:historias_fuera}
+  \begin{tabularx}{\textwidth}{@{}l X X@{}}
+    \toprule
+    ID & Qué era & Motivo \\
+    \midrule
+    HU-03, HU-04 & Vistas del entrenador (grupos y avisos) & Descartadas: sin perfil de entrenador (T1) \\
+    HU-06 & Sincronización automática de cada carrera nueva & Trabajo futuro (D2); sería un adaptador nuevo (sección~\ref{sec:ingesta}) \\
+    HU-08 & Gráfica por kilómetro con selector de métrica & Trabajo futuro: necesita las rutas \gls{gps} (D9) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Requisitos funcionales}
+\label{sec:rf}
+
+Cada requisito funcional nace de al menos una historia, cuyos criterios lo detallan. La tabla~\ref{tab:rf} los enumera.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Requisitos funcionales}
+  \label{tab:rf}
+  \begin{tabularx}{\textwidth}{@{}l X >{\raggedright\arraybackslash}p{2.9cm}@{}}
+    \toprule
+    ID & Descripción & Historias \\
+    \midrule
+    RF-01 & Importar la exportación de Apple Health: carreras válidas y mediciones de \gls{fc} en reposo, sin duplicados y todo o nada (D2, D13) & HU-05, HU-02 \\
+    RF-02 & Guardar el perfil del corredor: \gls{fc} máxima, con la más alta registrada como sugerencia, y sexo & HU-02 \\
+    RF-03 & Calcular al consultar la eficiencia aeróbica, los km por semana, el ritmo medio semanal, el 10~km previsto, el \gls{trimp}, el \gls{acwr} y la mejora porcentual & HU-01, HU-02, HU-09, HU-10 \\
+    RF-04 & Mostrar la evolución del corredor en cuatro gráficas (D4, D19) & HU-01 \\
+    RF-05 & Listar las carreras del corredor y mostrar el resumen de una (D18) & HU-07 \\
+    RF-06 & Mostrar el ranking de los corredores que comparten, ordenable por nivel actual y por mejora (D7) & HU-09 \\
+    RF-07 & Mostrar la ficha pública de un corredor que comparte (D1) & HU-10 \\
+    RF-08 & Dar y retirar el consentimiento para compartir, con su historial y el nombre en el ranking (D8, D20) & HU-11 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Requisitos no funcionales}
+\label{sec:rnf}
+
+Los requisitos no funcionales de la tabla~\ref{tab:rnf} fijan propiedades del sistema que no son una funcionalidad concreta, pero que afectan a varias historias.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Requisitos no funcionales}
+  \label{tab:rnf}
+  \begin{tabularx}{\textwidth}{@{}l l X@{}}
+    \toprule
+    ID & Propiedad & Descripción \\
+    \midrule
+    RNF-01 & Mantenibilidad & Los umbrales y las ventanas de cálculo se definen en un único módulo de configuración, y las funciones los reciben como parámetro para poder probarlos \\
+    RNF-02 & Privacidad & Los datos de salud no salen del equipo; el visitante nunca ve \gls{fc}, \gls{trimp}, \gls{acwr} ni el perfil, y solo se comparte con un consentimiento vigente (D1, D8) \\
+    RNF-03 & Integridad & Un dato que falta se guarda vacío y se muestra como «sin dato», nunca como cero (D14) \\
+    RNF-04 & Usabilidad & Cada métrica lleva una explicación breve en lenguaje sencillo, pensada para un usuario con poca soltura con los datos \\
+    RNF-05 & Rendimiento & La exportación, de alrededor de 1~GB, se lee de forma secuencial, sin cargarla entera en memoria \\
+    RNF-06 & Despliegue & Aplicación local, sin autenticación ni contenedores; el visitante entra sin cuenta (T2) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+RNF-02 y RNF-03 responden a la naturaleza de los datos. La \gls{fc} es un dato relativo a la salud, que el Reglamento General de Protección de Datos considera una categoría especial (art.~9) y que solo puede tratarse, en este caso, con el consentimiento explícito del interesado. Por eso el interruptor de compartir está apagado por defecto y retirar el consentimiento es tan fácil como darlo (D8). RNF-03 evita que un dato ausente se confunda con un valor real: una \gls{fc} media de cero falsearía cualquier media o tendencia.
+% TODO: citar el RGPD (Reglamento (UE) 2016/679) en el .bib tras verificar la referencia oficial.
+
+\subsection{Trazabilidad con los objetivos}
+\label{sec:trazabilidad}
+
+La tabla~\ref{tab:trazabilidad} relaciona cada requisito con los objetivos específicos a los que contribuye.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Trazabilidad entre requisitos y objetivos específicos}
+  \label{tab:trazabilidad}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Requisito & O1 & O2 & O3 & O4 & O5 \\
+    \midrule
+    RF-01  & $\bullet$ &           &           &           & $\bullet$ \\
+    RF-02  &           & $\bullet$ &           &           &           \\
+    RF-03  &           & $\bullet$ & $\bullet$ &           &           \\
+    RF-04  & $\bullet$ & $\bullet$ &           &           &           \\
+    RF-05  & $\bullet$ &           &           &           &           \\
+    RF-06  &           &           &           &           & $\bullet$ \\
+    RF-07  & $\bullet$ &           &           &           & $\bullet$ \\
+    RF-08  &           &           &           &           & $\bullet$ \\
+    RNF-01 &           & $\bullet$ & $\bullet$ &           &           \\
+    RNF-02 &           &           &           &           & $\bullet$ \\
+    RNF-03 &           &           &           &           & $\bullet$ \\
+    RNF-04 &           &           &           & $\bullet$ &           \\
+    RNF-05 & $\bullet$ &           &           &           &           \\
+    RNF-06 & $\bullet$ &           &           &           &           \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La tabla muestra dos huecos que se cerrarán más adelante. O3 solo está cubierto por el cálculo del 10~km previsto, que es la entrada del módulo predictivo; la historia de predicción se añadirá cuando se cierre su enfoque (T5). O4 solo aparece en RNF-04, porque la interfaz se aborda sobre todo en el diseño de las vistas (capítulo~\ref{ch:dashboard}) y en la evaluación de la usabilidad (capítulo~\ref{ch:evaluacion}).
