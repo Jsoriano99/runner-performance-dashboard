@@ -13,7 +13,7 @@ fichero (ver `AGENTS.md`, «Fuente de verdad»). Los términos están en `docs/g
 
 | ID | Fecha | Decisión |
 | --- | --- | --- |
-| T1 | 19/11/2026 | Perfiles corredor y visitante, sin entrenador: HU-03 y HU-04 descartadas; se escriben historias del visitante. |
+| T1 | 19/11/2026 | Perfiles corredor y visitante, sin entrenador: HU-03 y HU-04 descartadas; se escriben historias del visitante. **Cómo se implementan los perfiles sin autenticación (T2): ADR 0006.** |
 | T2 | 19/11/2026 | Sin autenticación ni Docker (sin ADR: lo decidió el tutor y no hay alternativas técnicas que comparar). |
 | T3 | 19/11/2026 | Partir de las carreras reales y comprobar si bastan para el predictivo; datos simulados para el resto (encaja con D3). Falta definir el criterio de «suficiente». **Cerrada (15/12/2026, según el autor):** el tutor da por suficientes las ~70 carreras del reloj. Con la exportación de 15/12/2026: 42 de exterior (rendimiento y predictivo) y 27 de interior (volumen y carga), más las que se registren hasta el cierre. |
 | T4 | 19/11/2026 | Alertas y recomendaciones sencillas, sin generar planes completos; entra en la historia de avisos (O2). |
