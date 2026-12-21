@@ -24,13 +24,14 @@ garantiza que el visitante no ve lo privado.
 
 ## Decisión
 
-1. **Un corredor por instalación.** La zona privada es siempre la del dueño del equipo donde se
-   ejecuta la aplicación, sin elegir corredor. Los corredores simulados (D3) solo se ven desde la zona
+1. **Un corredor por instalación.** La aplicación se ejecuta en local (RNF-06): cada corredor la
+   instala en su propio ordenador e importa su exportación. La zona privada es siempre la de ese
+   corredor, al que se llama *propietario*, sin elegir corredor. Los corredores simulados (D3) solo se ven desde la zona
    pública: en el ranking y en su ficha.
-2. **El dueño se identifica con una constante de configuración** (`OWNER_RUNNER_ID`), en el mismo
+2. **El propietario se identifica con una constante de configuración** (`OWNER_RUNNER_ID`), en el mismo
    módulo que el resto de parámetros (RNF-01). La importación desde la aplicación (HU-05) siempre
    guarda las carreras en ese corredor. Los corredores simulados se cargan con un script, como
-   corredores más (ADR 0008), y nunca son el dueño.
+   corredores más (ADR 0008), y nunca son el propietario.
 3. **Un módulo de consultas públicas.** Las páginas del visitante solo obtienen datos a través de un
    módulo propio. Ese módulo:
    - devuelve solo corredores con un consentimiento vigente (ADR 0008);
@@ -70,7 +71,7 @@ garantiza que el visitante no ve lo privado.
   ningún resultado contiene columnas de FC, TRIMP, ACWR ni del perfil, y un corredor sin consentimiento
   vigente no aparece.
 - Las páginas del visitante no importan las funciones de la zona privada.
-- La demo de la zona privada solo puede enseñar los datos del dueño. Los corredores simulados no tienen
+- La demo de la zona privada solo puede enseñar los datos del propietario. Los corredores simulados no tienen
   zona privada que enseñar.
 - Si en el futuro hubiera inicio de sesión, cambiarían los puntos 1 y 2, pero no el módulo de
   consultas públicas.
