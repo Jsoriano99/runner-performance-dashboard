@@ -17,8 +17,9 @@ Como el autor suele registrar la misma salida con dos aplicaciones a la vez, la 
 La fuente única tiene un coste: 42 carreras de la exportación se registraron solo con otras aplicaciones, sin el reloj, y quedan fuera del análisis. Ninguna de ellas incluye \gls{fc}, y en las salidas registradas a la vez con el reloj la distancia de adidas Running difiere un 2,3\,\% de mediana, con casos de hasta un 508\,\%. Se ha preferido un conjunto de datos menor pero homogéneo.
 
 % Cifras: notebook §9, exportación de 15/12/2026. Decisión de la fuente única: D13.
-% TODO: detallar los campos disponibles por sesión y sus limitaciones (FC agregada en los
-% entrenos del reloj, dinámica de carrera solo en parte de las sesiones).
+De cada carrera del reloj se utilizan los datos de la sesión completa: inicio, fin y duración, distancia, \gls{fc} media y máxima, si fue en interior, la zona horaria en que se realizó y el desnivel positivo. A ellos se suma la \gls{fc} en reposo, que el reloj mide una vez al día y no pertenece a ninguna carrera. El formato de cada uno de estos datos se describe en la sección~\ref{sec:formatos}.
+
+Estos datos tienen tres limitaciones que acotan las métricas posibles. La primera es que la \gls{fc} solo se usa agregada por sesión, como media y máxima. Por eso no se calculan métricas que necesitan el pulso a lo largo de la carrera, como el tiempo en cada zona de \gls{fc} o la \gls{fc} por kilómetro (D6). La segunda es que no se leen las rutas, de modo que no hay ritmo por kilómetro ni análisis por tramos (D9). La tercera es que no todas las sesiones traen todos los datos. Una de las 69 carreras válidas no tiene \gls{fc} media, 4 de las 42 de exterior no traen el desnivel y la dinámica de carrera (cadencia, longitud de zancada, oscilación vertical) solo aparecía en unas 39 de las 71 carreras del reloj del inventario inicial de la ADR 0004. Como no está en todas las sesiones, la dinámica de carrera no se utiliza.
 % TODO: fuente de los datos de otros corredores para las vistas del visitante (datos simulados,
 % D3 y T3; ADR 0005 reservada).
 
@@ -116,7 +117,37 @@ Estas decisiones tienen limitaciones que se tendrán en cuenta en la evaluación
 
 \section{Métricas de rendimiento seleccionadas}
 \label{sec:metricas_seleccionadas}
-% TODO: métricas que se calcularán y por qué (enlaza con la sección \ref{sec:metricas}).
+
+% Fuente de verdad: docs/glosario.md (definiciones) y docs/decisiones.md (D4, D5, D7, D10, D17, D19).
+Las métricas del \textit{dashboard} se han elegido con dos criterios. Cada una debe responder a una pregunta de un actor, recogida en una historia de usuario (sección~\ref{sec:requisitos}), y debe poder calcularse con los datos de sesión descritos en la sección~\ref{sec:fuentes}. La tabla~\ref{tab:metricas_seleccionadas} resume las siete métricas seleccionadas. Su fundamento y sus fuentes se presentan en la sección~\ref{sec:metricas}, y su definición exacta (umbrales, ventanas y filtros) está en el glosario del repositorio, \texttt{docs/glosario.md}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Métricas seleccionadas, carreras que usan y decisión que las respalda}
+  \label{tab:metricas_seleccionadas}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} X >{\raggedright\arraybackslash}p{2.6cm} l@{}}
+    \toprule
+    Métrica & Qué indica & Carreras & Decisión \\
+    \midrule
+    Eficiencia aeróbica & Velocidad media por latido: más velocidad con el mismo pulso indica mejor forma & Comparables de exterior & D4 \\
+    10~km previsto & Tiempo estimado en 10~km con la fórmula de Riegel, a partir de la mejor carrera de las últimas seis semanas & Exterior, de al menos 2~km & D4, D11 \\
+    Ritmo medio semanal & Minutos por kilómetro de cada semana, ponderado por la distancia & Exterior & D19 \\
+    Km por semana & Volumen de entrenamiento de cada semana & Exterior e interior & D4, D10 \\
+    \gls{trimp} & Carga de cada carrera, a partir de su duración y de su \gls{fc} media, máxima y en reposo & Exterior e interior & D17 \\
+    \gls{acwr} & Relación entre la carga reciente y la habitual, para detectar picos de carga & Exterior e interior & D5, D17 \\
+    Mejora (\%) & Cambio del 10~km previsto y de la eficiencia en las últimas seis semanas frente a las seis anteriores & Las de cada métrica & D7 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Las métricas se agrupan en dos familias, que usan carreras distintas (D10). Las de rendimiento, que son la eficiencia aeróbica, el 10~km previsto, el ritmo medio semanal y la mejora, solo usan carreras de exterior. En interior el reloj no tiene \gls{gps} y estima la distancia, por lo que mezclar ambas falsearía la comparación entre sesiones (ADR 0007). Las de volumen y carga, que son los km por semana, el \gls{trimp} y el \gls{acwr}, usan también las de interior. Quitarlas dejaría semanas sin carga, porque hay 5 meses con carreras solo en interior.
+
+Dentro de las de rendimiento, la eficiencia aeróbica solo usa carreras comparables: las de al menos 20 minutos con una \gls{fc} media por debajo del 80\,\% de la máxima del corredor (D4). Así se comparan sesiones de intensidad parecida, porque en una serie a ritmo alto la relación entre velocidad y pulso no es la misma que en un rodaje suave. El 10~km previsto da una cifra fácil de entender para un corredor aficionado y sirve de base al ranking del visitante (D7) y al módulo predictivo (capítulo~\ref{ch:predictivo}).
+
+En la carga se ha preferido el \gls{trimp} a los kilómetros, porque tiene en cuenta la intensidad además del volumen, y 67 de las 69 carreras válidas tienen los datos que necesita (D17). El \gls{acwr} se muestra solo como indicador descriptivo de picos de carga y no como predictor de lesiones (D5). Las métricas no se guardan en la base de datos: se calculan al consultarlas, de modo que un cambio en el perfil del corredor, como su \gls{fc} máxima, se refleja en todas ellas (ADR 0008).
+
+Quedan fuera las métricas que necesitan datos que no se utilizan: zonas de \gls{fc}, ritmo por kilómetro, cadencia y potencia (sección~\ref{sec:fuentes}).
 
 \section{Requisitos del sistema}
 \label{sec:requisitos}
@@ -250,8 +281,7 @@ Los requisitos no funcionales de la tabla~\ref{tab:rnf} fijan propiedades del si
   \end{tabularx}
 \end{table}
 
-RNF-02 y RNF-03 responden a la naturaleza de los datos. La \gls{fc} es un dato relativo a la salud, que el Reglamento General de Protección de Datos considera una categoría especial (art.~9) y que solo puede tratarse, en este caso, con el consentimiento explícito del interesado. Por eso el interruptor de compartir está apagado por defecto y retirar el consentimiento es tan fácil como darlo (D8). RNF-03 evita que un dato ausente se confunda con un valor real: una \gls{fc} media de cero falsearía cualquier media o tendencia.
-% TODO: citar el RGPD (Reglamento (UE) 2016/679) en el .bib tras verificar la referencia oficial.
+RNF-02 y RNF-03 responden a la naturaleza de los datos. La \gls{fc} es un dato relativo a la salud, que el Reglamento General de Protección de Datos considera una categoría especial (art.~9) \cite{ue2016rgpd} y que solo puede tratarse, en este caso, con el consentimiento explícito del interesado. Por eso el interruptor de compartir está apagado por defecto y retirar el consentimiento es tan fácil como darlo (D8). RNF-03 evita que un dato ausente se confunda con un valor real: una \gls{fc} media de cero falsearía cualquier media o tendencia.
 
 \subsection{Trazabilidad con los objetivos}
 \label{sec:trazabilidad}
